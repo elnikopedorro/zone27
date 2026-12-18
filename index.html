@@ -1,137 +1,1231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Interactive Potrero, California Zone 27 road and landmark drag-and-drop study game.">
-<title>Potrero Map Challenge</title>
-<style>
-:root{--ink:#18212f;--muted:#64748b;--line:#dbe2ea;--panel:#f5f7fa;--green:#16794b;--green-bg:#e8f6ee;--red:#b42318;--red-bg:#fff0ef;--blue:#2459a6}
-*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:900px;margin:28px auto;padding:0 16px 40px}.app{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 28px #17203312}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:0}.eyebrow{font-size:.76rem;letter-spacing:.1em;font-weight:750;color:var(--muted)}.score{text-align:right}.score strong{display:block;font-size:1.8rem}
-.progress{display:flex;gap:5px;margin:20px 0}.progress span{height:7px;flex:1;border-radius:9px;background:var(--line)}.progress span.active{background:var(--green)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill{background:#edf2f8;border-radius:30px;padding:4px 10px;font-size:.8rem;font-weight:700}
-.panel{border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:15px}.panel h2{font-size:1.05rem;margin:0 0 5px}.hint{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.bank{display:flex;flex-wrap:wrap;gap:9px}.chip{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:9px 12px;font-weight:700;cursor:grab;user-select:none;touch-action:manipulation}.chip:focus-visible,button:focus-visible,.target:focus-visible{outline:3px solid #7aa7ee;outline-offset:2px}.chip.selected{outline:2px solid var(--blue);background:#eaf1ff}.chip.used{opacity:.35;cursor:not-allowed}
-.question{padding:12px 0;border-bottom:1px solid #edf0f4}.question:last-child{border:0}.q-label{font-size:.75rem;font-weight:800;letter-spacing:.07em;color:var(--muted)}.clue{margin:4px 0 9px}.target{min-height:45px;border:2px dashed #aab6c5;border-radius:9px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;cursor:pointer}.target.over{border-color:var(--blue);background:#eef4ff}.target.correct{border:1px solid var(--green);background:var(--green-bg)}.target.incorrect{border:1px solid var(--red);background:var(--red-bg)}.target .placeholder{color:var(--muted)}
-.message{padding:12px;border-radius:10px;background:var(--panel);margin-top:14px;min-height:48px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-size:.9rem;font-weight:750;cursor:pointer}.primary{background:var(--green);color:white;flex:1}.secondary{background:white;border:1px solid var(--line);color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
-.map-area{margin-top:16px}.map-area summary{cursor:pointer;font-weight:750}.map-area img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
-.finish{display:none;text-align:center;background:var(--green-bg);border:1px solid #a8d8ba;border-radius:14px;padding:18px;margin-top:15px}.finish.show{display:block}.finish h2{margin:5px}.small{font-size:.82rem;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:18px}
-@media(max-width:520px){main{margin:12px auto}.app{border-radius:14px}.target{font-size:.9rem}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Campo 825 Map Master</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --street: #f59e0b;
+      --street-bg: rgba(245, 158, 11, 0.16);
+      --landmark: #06b6d4;
+      --landmark-bg: rgba(6, 182, 212, 0.16);
+      --good: #22c55e;
+      --bad: #ef4444;
+      --road-main: #e2e8f0;
+      --road-hwy: #fbbf24;
+      --road-border: #ef4444;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+
+    .app {
+      display: flex; flex-direction: column; height: 100dvh; width: 100%;
+    }
+
+    /* Top Bar */
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .badge {
+      background: #334155; color: #e2e8f0; font-size: 11px;
+      padding: 2px 6px; border-radius: 6px; font-weight: 600;
+    }
+    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    button, .tab {
+      background: #334155; color: var(--text); border: 1px solid #475569;
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; touch-action: manipulation;
+    }
+    button:active { transform: scale(0.97); }
+    button.active, .tab.active {
+      background: #0284c7; border-color: #38bdf8; color: #fff;
+    }
+    button.street-filter.active { background: #b45309; border-color: var(--street); }
+    button.landmark-filter.active { background: #0e7490; border-color: var(--landmark); }
+    button.warn { background: #7f1d1d; border-color: #ef4444; }
+
+    /* Stats Strip */
+    .stats {
+      background: var(--panel-2); border-bottom: 1px solid var(--border);
+      padding: 5px 12px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 12px; color: var(--muted); gap: 8px;
+    }
+    .stats strong { color: var(--text); }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex; flex: 1; min-height: 0; position: relative;
+    }
+
+    /* Map Viewport */
+    .map-wrap {
+      flex: 1; position: relative; overflow: hidden;
+      background: #070d18; touch-action: none;
+    }
+    svg#mapSvg {
+      width: 100%; height: 100%; display: block; cursor: grab;
+    }
+    svg#mapSvg:active { cursor: grabbing; }
+
+    /* Floating Drawer Toggle */
+    .drawer-fab {
+      position: absolute; top: 10px; left: 10px; z-index: 12;
+      background: rgba(30, 41, 59, 0.94); border: 1px solid #475569;
+      backdrop-filter: blur(6px); padding: 7px 11px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Floating Selected Label Pill */
+    .floating-pill {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 14; background: rgba(12, 74, 110, 0.96); color: #e0f2fe;
+      border: 1.5px solid #38bdf8; border-radius: 999px;
+      padding: 6px 10px 6px 14px; font-size: 12.5px; font-weight: 700;
+      display: none; align-items: center; gap: 8px; max-width: calc(100% - 140px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px);
+    }
+    .floating-pill.show { display: flex; }
+    .floating-pill .pill-name {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;
+    }
+    .floating-pill button {
+      padding: 3px 9px; font-size: 11px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6); border-color: rgba(224, 242, 254, 0.35);
+    }
+    .floating-pill button.pill-hint {
+      background: rgba(245, 158, 11, 0.25); border-color: #fbbf24; color: #fef08a;
+    }
+
+    .map-tools {
+      position: absolute; top: 10px; right: 10px; display: flex;
+      flex-direction: column; gap: 6px; z-index: 10;
+    }
+    .map-tools button {
+      width: 38px; height: 38px; padding: 0; font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(30, 41, 59, 0.92); backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .map-legend {
+      position: absolute; bottom: 10px; left: 10px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px;
+      display: flex; gap: 10px; align-items: center; color: #cbd5e1;
+      pointer-events: none; z-index: 10;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-line { width: 18px; height: 3.5px; border-radius: 2px; display: inline-block; }
+
+    /* Markers */
+    .pin circle.outer { transition: r 0.15s, fill 0.15s, stroke 0.15s; }
+    .pin.street circle.outer { fill: var(--street); stroke: #0f172a; stroke-width: 2; }
+    .pin.landmark circle.outer { fill: var(--landmark); stroke: #0f172a; stroke-width: 2; }
+    .pin.correct circle.outer { fill: var(--good) !important; stroke: #dcfce7; stroke-width: 2; }
+    .pin.missed circle.outer { fill: #f97316 !important; stroke: #ffedd5; stroke-width: 2.2; }
+    .pin.wrong circle.outer { fill: var(--bad) !important; }
+    .pin.drag-over circle.outer { r: 14 !important; stroke: #ffffff !important; stroke-width: 3; }
+
+    .pin.hinted circle.pulse {
+      animation: hintPulse 1.1s ease-out infinite;
+    }
+    @keyframes hintPulse {
+      0% { r: 10; opacity: 0.95; stroke-width: 3; }
+      100% { r: 30; opacity: 0; stroke-width: 1; }
+    }
+    .pin.shake {
+      animation: pinShake 0.3s ease-in-out;
+    }
+    @keyframes pinShake {
+      0%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0.35; }
+    }
+
+    .pin text.lbl {
+      font-size: 11px; font-weight: 700; fill: #fff;
+      paint-order: stroke; stroke: #0f172a; stroke-width: 4px;
+      pointer-events: none; user-select: none;
+    }
+    .pin.hit-area { cursor: pointer; }
+
+    /* Drawer / Sidebar */
+    .drawer {
+      width: 295px; background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 15;
+      transition: width 0.2s ease, opacity 0.15s ease;
+    }
+    .drawer.hidden {
+      display: none;
+    }
+    .drawer-header {
+      padding: 8px 10px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .search-row { display: flex; gap: 6px; }
+    input#searchInput {
+      flex: 1; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 13px; outline: none;
+    }
+    .filter-row { display: flex; gap: 4px; }
+    .filter-row button { flex: 1; padding: 5px 6px; font-size: 11px; }
+
+    .chip-list {
+      flex: 1; overflow-y: auto; padding: 8px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chip {
+      padding: 7px 10px; border-radius: 999px; font-size: 12px;
+      font-weight: 600; cursor: pointer; border: 1.5px solid transparent;
+      user-select: none; touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+    .chip.street { background: var(--street-bg); color: #fde68a; border-color: rgba(245,158,11,0.55); }
+    .chip.landmark { background: var(--landmark-bg); color: #a5f3fc; border-color: rgba(6,182,212,0.55); }
+    .chip.selected {
+      transform: scale(1.04);
+      box-shadow: 0 0 0 2px #fff;
+      filter: brightness(1.2);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border);
+      color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; pointer-events: none;
+      opacity: 0; transition: opacity 0.2s; z-index: 30; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .toast.good { border-color: var(--good); color: #86efac; }
+    .toast.bad { border-color: var(--bad); color: #fca5a5; }
+
+    /* Completion Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 380px; background: var(--panel);
+      border: 1px solid #475569; border-radius: 16px; padding: 20px;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .modal-card h2 { margin: 0 0 6px; font-size: 20px; color: #f8fafc; }
+    .modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .modal-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px;
+    }
+    .modal-stat {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 6px;
+    }
+    .modal-stat .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .modal-stat .v { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: center; }
+    .modal-actions button { padding: 9px 14px; font-size: 13px; }
+    .modal-actions button.primary { background: #16a34a; border-color: #4ade80; color: #fff; }
+
+    /* Mobile Responsive Layout */
+    @media (max-width: 768px) {
+      .workspace { flex-direction: column; }
+      .drawer {
+        width: 100%; height: 36%; border-left: none;
+        border-top: 2px solid var(--border);
+      }
+      .brand span.title-full { display: none; }
+      .map-legend { display: none; }
+      .floating-pill {
+        top: 52px; max-width: calc(100% - 20px);
+      }
+    }
+  </style>
 </head>
 <body>
-<main><div class="app">
-<header>
- <div><div class="eyebrow">ZONE 27 • POTRERO, CALIFORNIA</div><h1>🗺️ Potrero Map Challenge</h1></div>
- <div class="score"><span class="small">YOUR SCORE</span><strong id="score">0</strong></div>
-</header>
-<div class="progress" id="progress" aria-label="Round progress"></div>
-<div class="row"><strong id="round-title">Round 1 • Zone 27 A/B</strong><span class="pill" id="count">0 / 6 placed</span></div>
-<section class="panel">
- <h2>① Name bank</h2><p class="hint">Drag a name into a blank, or tap a name and then tap the matching blank.</p>
- <div class="bank" id="bank"></div>
-</section>
-<section class="panel">
- <h2>② Fill in the missing names</h2>
- <div id="questions"></div>
-</section>
-<div class="message" id="message" role="status" aria-live="polite">Choose a name above and place it in the matching blank.</div>
-<div class="actions"><button class="primary" id="check">Check answers</button><button class="secondary" id="reset">Reset round</button></div>
-<div class="finish" id="finish"><div style="font-size:2rem">🏆</div><h2>Round complete!</h2><p id="result"></p><button class="primary" id="next">Next round →</button></div>
-<details class="map-area"><summary>Open the study maps</summary>
- <p class="small">Use these original uploaded maps as references while studying.</p>
- <h3>Zone 27 A/B</h3><img src="assets/zone-27-ab.jpeg" alt="Uploaded Potrero Zone 27 A/B map">
- <h3>Zone 27 B/C</h3><img src="assets/zone-27-bc.jpeg" alt="Uploaded Potrero Zone 27 B/C map">
-</details>
-<p class="small" style="margin-top:14px">10 points per correct answer • Complete a round to unlock the next one.</p>
-</div><footer>Potrero Map Challenge • A personal study game</footer></main>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span>Campo 825</span>
+      <span class="badge title-full">Map Master</span>
+    </div>
+    <div class="controls">
+      <button class="tab active" id="lvlWest" onclick="loadLevel('west')">Zone 30 West</button>
+      <button class="tab" id="lvlEast" onclick="loadLevel('east')">Zone 30 East</button>
+      <button id="missedBtn" onclick="toggleShowMissed()">Show Missed</button>
+      <button id="soundBtn" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+      <button id="hintBtn" onclick="giveHint()">Hint</button>
+      <button class="warn" onclick="resetLevel()">Reset</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <span>Left: <strong id="leftCount">0</strong></span>
+    <span>Score: <strong id="scoreVal">0</strong></span>
+    <span>Streak: <strong id="streakVal">0</strong></span>
+    <span>Missed: <strong id="missedCount">0</strong></span>
+  </div>
+
+  <div class="workspace">
+    <div class="map-wrap" id="mapWrap">
+      <button class="drawer-fab" id="drawerFab" onclick="toggleDrawer()">Hide Labels</button>
+
+      <div class="floating-pill" id="floatingPill">
+        <span class="pill-name" id="floatingPillText">Selected</span>
+        <button class="pill-hint" onclick="giveHint()">Hint</button>
+        <button onclick="clearSelection()">Cancel</button>
+      </div>
+
+      <div class="map-tools">
+        <button onclick="zoomMap(1.25)" title="Zoom In">+</button>
+        <button onclick="zoomMap(0.8)" title="Zoom Out">−</button>
+        <button onclick="fitMap()" title="Fit Map">⌖</button>
+      </div>
+      <div class="map-legend">
+        <span class="legend-item"><span class="legend-line" style="background:#fbbf24;"></span> HWY 94</span>
+        <span class="legend-item"><span class="legend-line" style="background:#e2e8f0;"></span> Streets</span>
+        <span class="legend-item"><span class="legend-line" style="background:#ef4444;"></span> Border</span>
+      </div>
+      <div class="toast" id="toast"></div>
+      <svg id="mapSvg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid meet">
+        <g id="viewport">
+          <g id="mapInner" transform="translate(80, 45) scale(1.04)">
+            <g id="roadsLayer"></g>
+            <g id="pinsLayer"></g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="drawer" id="drawer">
+      <div class="drawer-header">
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="Search streets or landmarks..." oninput="renderChips()" />
+        </div>
+        <div class="filter-row">
+          <button class="active" id="fltAll" onclick="setFilter('all')">All</button>
+          <button class="street-filter" id="fltStreet" onclick="setFilter('street')">Streets</button>
+          <button class="landmark-filter" id="fltLandmark" onclick="setFilter('landmark')">Landmarks</button>
+        </div>
+      </div>
+      <div class="chip-list" id="chipList"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- Level Complete Modal -->
+<div class="modal-backdrop" id="completeModal">
+  <div class="modal-card">
+    <h2 id="modalTitle">Zone Cleared!</h2>
+    <p id="modalSubtitle">All streets and landmarks placed.</p>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="k">Score</div><div class="v" id="mScore" style="color:#fbbf24;">0</div></div>
+      <div class="modal-stat"><div class="k">Accuracy</div><div class="v" id="mAcc" style="color:#4ade80;">100%</div></div>
+      <div class="modal-stat"><div class="k">Missed</div><div class="v" id="mMissed" style="color:#f97316;">0</div></div>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeModal(); resetLevel();">Play Again</button>
+      <button class="primary" id="mNextBtn" onclick="goNextLevel()">Next Level →</button>
+    </div>
+  </div>
+</div>
+
 <script>
-"use strict";
-const rounds=[
- {zone:"A/B",items:[
-  ["Emery RD","The pink road passing Samural Curves and Tecate Flats.","ROAD"],
-  ["Airport RD","The yellow road branching off near the pink Emery RD.","ROAD"],
-  ["Humphries RD","The yellow road running across the lower part of the map.","ROAD"],
-  ["HWY 94","The green highway crossing the upper part of the map.","ROAD"],
-  ["Hammer's Gate","The landmark near the top edge of Zone A/B.","LANDMARK"],
-  ["White Gate","The red landmark on the right side of Zone A/B.","LANDMARK"]
- ]},
- {zone:"B/C",items:[
-  ["Ridge RD","The pink road running below HWY 94.","ROAD"],
-  ["Northern Loop RD","The road labeled Northern Loop in the central loop area.","ROAD"],
-  ["Southern Loop RD","The road labeled Southern Loop below Northern Loop.","ROAD"],
-  ["G-Road","The green road crossing the lower-middle area.","ROAD"],
-  ["Border RD","The road running along the black border line.","ROAD"],
-  ["Bell Valley Bridge","The pink landmark near the lower-right corner.","LANDMARK"]
- ]},
- {zone:"Mixed review",items:[
-  ["Potrero Fire Station","The landmark near the Post Office on HWY 94.","LANDMARK"],
-  ["Potrero Cafe","The landmark just below HWY 94 near the fire station.","LANDMARK"],
-  ["Radio Tower Scope","The red landmark near Ridge RD.","LANDMARK"],
-  ["Dry Pond (Mauricio's)","The red landmark near the left-middle portion of the B/C map.","LANDMARK"],
-  ["The Horseshoe","The yellow landmark near the lower middle of the B/C map.","LANDMARK"],
-  ["Brickyard Highpoint","The yellow landmark near the lower-right of the A/B map.","LANDMARK"]
- ]}
-];
-let roundIndex=0,placements={},selected=null,score=0,checked=false,completed=false;
-const $=id=>document.getElementById(id);
-const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
-function render(){
- const data=rounds[roundIndex];placements={};selected=null;checked=false;completed=false;
- $("round-title").textContent=`Round ${roundIndex+1} • ${roundIndex===2?"Mixed review":"Zone 27 "+data.zone}`;
- $("message").textContent="Drag a name into its matching blank, or tap a name and then a blank.";
- $("finish").classList.remove("show");$("score").textContent=score;
- $("progress").innerHTML=rounds.map((_,i)=>`<span class="${i<=roundIndex?"active":""}"></span>`).join("");
- $("bank").innerHTML="";
- shuffle(data.items.map((_,i)=>i)).forEach(i=>{
-  const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.draggable=true;chip.dataset.index=i;chip.textContent=data.items[i][0];
-  chip.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",String(i));e.dataTransfer.effectAllowed="move"});
-  chip.addEventListener("click",()=>{if(checked)return;selected=i;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",Number(c.dataset.index)===i));$("message").textContent=`Selected ${data.items[i][0]}. Now tap its matching blank.`});
-  $("bank").append(chip);
- });
- $("questions").innerHTML="";
- data.items.forEach((item,i)=>{
-  const wrap=document.createElement("div");wrap.className="question";
-  const label=document.createElement("div");label.className="q-label";label.textContent=`${i+1}. ${item[2]}`;
-  const clue=document.createElement("div");clue.className="clue";clue.textContent=item[1];
-  const target=document.createElement("div");target.className="target";target.tabIndex=0;target.setAttribute("role","button");target.setAttribute("aria-label",`Answer blank ${i+1}`);
-  target.dataset.target=i;target.innerHTML='<span class="placeholder">Drop name here…</span><span>＋</span>';
-  target.addEventListener("dragover",e=>{if(!checked){e.preventDefault();target.classList.add("over")}});
-  target.addEventListener("dragleave",()=>target.classList.remove("over"));
-  target.addEventListener("drop",e=>{e.preventDefault();target.classList.remove("over");if(!checked)place(i,Number(e.dataTransfer.getData("text/plain")))});
-  target.addEventListener("click",()=>{if(selected!==null&&!checked)place(i,selected)});
-  target.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&selected!==null&&!checked){e.preventDefault();place(i,selected)}});
-  wrap.append(label,clue,target);$("questions").append(wrap);
- });
- update();
+const LEVELS = {
+  west: {
+    name: "Zone 30 West (Complete)",
+    roads: [
+      // Highway 94 (Gold)
+      { d: "M 20,165 C 120,145 190,155 245,145 C 275,95 305,45 385,48 C 465,50 535,32 620,42 C 705,52 795,88 895,125 C 945,145 975,115 1015,52", kind: "hwy" },
+      // Border Line (Dashed Red)
+      { d: "M 185,868 L 1180,818", kind: "border" },
+      // Border RD
+      { d: "M 200,856 L 1165,808", kind: "road" },
+      // Kimberly Way
+      { d: "M 58,285 L 58,365", kind: "road" },
+      // Far Valley RD & 1168 RD
+      { d: "M 25,395 L 65,445 L 92,515 L 115,565", kind: "road" },
+      { d: "M 58,455 L 78,525", kind: "road" },
+      // Blue Bucket Trail & Las Montanas
+      { d: "M 65,445 L 155,445 L 165,485", kind: "road" },
+      { d: "M 122,495 L 158,472", kind: "road" },
+      // Calle Loreto
+      { d: "M 178,365 L 165,445 L 162,555", kind: "road" },
+      // Shockey TT (West to EOP down past 1-12 Rock to 151T)
+      { d: "M 25,365 L 178,365 L 245,388 L 285,438 L 325,455 L 348,555 L 385,668 L 415,745 L 445,795", kind: "road" },
+      // Red Deer Cut
+      { d: "M 415,135 L 485,118 L 585,95", kind: "road" },
+      // Cedillo Cut
+      { d: "M 295,438 L 445,422 L 645,418 L 715,412", kind: "road" },
+      // Cedillo / 13 Canyon trail
+      { d: "M 495,422 L 545,515 L 615,615", kind: "road" },
+      // 1809 RD
+      { d: "M 455,615 L 455,792", kind: "road" },
+      // West Indian/BIA 15 & 16 RD
+      { d: "M 695,48 L 705,185 L 735,345 L 765,495 L 795,625", kind: "road" },
+      { d: "M 735,415 L 765,505 L 785,595", kind: "road" },
+      // Church RD
+      { d: "M 815,28 L 835,105 L 855,155", kind: "road" },
+      // Kumeyaay & Oso Negro
+      { d: "M 925,28 L 935,88 L 915,125", kind: "road" },
+      { d: "M 955,28 L 955,78", kind: "road" },
+      // 3030 RD
+      { d: "M 875,185 L 945,142 L 995,95", kind: "road" },
+      // Shasta Way & Hubbard Trail
+      { d: "M 1015,28 L 1015,145 L 1175,145", kind: "road" },
+      { d: "M 1015,82 L 1125,82", kind: "road" },
+      // Coyote Pass & Howling Mountain
+      { d: "M 1015,145 L 1015,365", kind: "road" },
+      { d: "M 1078,145 L 1078,335", kind: "road" },
+      // East Indian/BIA 10
+      { d: "M 845,145 L 895,215 L 935,315 L 985,415 L 1015,515 L 1015,685 L 1005,745", kind: "road" },
+      // Antenna Loop
+      { d: "M 835,335 C 875,322 908,358 898,395 C 885,425 842,428 825,395 C 812,372 818,345 835,335 Z", kind: "road" },
+      // Center Cut
+      { d: "M 865,495 L 975,455 L 1015,445", kind: "road" },
+      // Vista Del Cielo
+      { d: "M 1015,365 L 1180,365", kind: "road" },
+      // Boat RD
+      { d: "M 1085,445 L 1125,425", kind: "road" },
+      // Morning Star Ranch RD
+      { d: "M 1015,465 L 1180,465", kind: "road" },
+      // Moon Valley RD
+      { d: "M 1015,575 C 1075,565 1135,565 1180,575", kind: "road" },
+      // Tierra Estrella
+      { d: "M 1015,695 L 1175,695", kind: "road" },
+      // Mesa Tree Ext., Mesa Tree Conn., Mesa Tree Access
+      { d: "M 775,515 L 785,625 L 815,705", kind: "road" },
+      { d: "M 815,705 L 835,765", kind: "road" },
+      { d: "M 808,765 L 808,828", kind: "road" },
+      // Bar Oak Conn.
+      { d: "M 678,665 L 678,768", kind: "road" },
+      // Insurance Cut
+      { d: "M 515,635 C 585,672 685,668 785,635 C 855,675 945,695 1015,675", kind: "road" },
+      // 157 Conn.
+      { d: "M 865,705 L 865,755", kind: "road" },
+      // G-Road
+      { d: "M 225,808 L 355,785 L 445,795 L 665,775 L 985,755", kind: "road" },
+      // Windmill connector
+      { d: "M 895,762 L 895,808", kind: "road" },
+      // Bus Cut
+      { d: "M 915,785 L 985,785", kind: "road" },
+      // Redshank
+      { d: "M 1015,745 L 1015,815", kind: "road" },
+      // TDS
+      { d: "M 1015,745 L 1175,732", kind: "road" }
+    ],
+    items: [
+      // STREETS (39 Amber chips)
+      { id: "w_s1", name: "HWY 94", type: "street", x: 115, y: 158 },
+      { id: "w_s2", name: "Kimberly Way", type: "street", x: 58, y: 315 },
+      { id: "w_s3", name: "Far Valley RD", type: "street", x: 42, y: 425 },
+      { id: "w_s4", name: "1168 RD", type: "street", x: 68, y: 492 },
+      { id: "w_s5", name: "Blue Bucket Trail", type: "street", x: 108, y: 445 },
+      { id: "w_s6", name: "Calle Loreto", type: "street", x: 172, y: 408 },
+      { id: "w_s7", name: "Shockey TT", type: "street", x: 122, y: 365 },
+      { id: "w_s8", name: "Red Deer Cut", type: "street", x: 505, y: 115 },
+      { id: "w_s9", name: "Cedillo Cut", type: "street", x: 565, y: 420 },
+      { id: "w_s10", name: "West Indian/BIA 15", type: "street", x: 718, y: 265 },
+      { id: "w_s11", name: "Church RD", type: "street", x: 835, y: 82 },
+      { id: "w_s12", name: "Kumeyaay", type: "street", x: 925, y: 65 },
+      { id: "w_s13", name: "Oso Negro", type: "street", x: 955, y: 55 },
+      { id: "w_s14", name: "3030 RD", type: "street", x: 945, y: 145 },
+      { id: "w_s15", name: "Shasta Way", type: "street", x: 1015, y: 95 },
+      { id: "w_s16", name: "Hubbard Trail", type: "street", x: 1072, y: 82 },
+      { id: "w_s17", name: "Coyote Pass", type: "street", x: 1015, y: 265 },
+      { id: "w_s18", name: "Howling Mountain", type: "street", x: 1078, y: 235 },
+      { id: "w_s19", name: "East Indian/BIA 10", type: "street", x: 938, y: 325 },
+      { id: "w_s20", name: "Vista Del Cielo", type: "street", x: 1095, y: 365 },
+      { id: "w_s21", name: "Boat RD", type: "street", x: 1105, y: 435 },
+      { id: "w_s22", name: "Morning Star Ranch RD", type: "street", x: 1098, y: 465 },
+      { id: "w_s23", name: "Center Cut", type: "street", x: 922, y: 472 },
+      { id: "w_s24", name: "16 RD", type: "street", x: 752, y: 468 },
+      { id: "w_s25", name: "Mesa Tree Ext.", type: "street", x: 782, y: 575 },
+      { id: "w_s26", name: "Mesa Tree Conn.", type: "street", x: 825, y: 735 },
+      { id: "w_s27", name: "Mesa Tree Access", type: "street", x: 808, y: 798 },
+      { id: "w_s28", name: "1809 RD", type: "street", x: 455, y: 695 },
+      { id: "w_s29", name: "Bar Oak Conn.", type: "street", x: 678, y: 718 },
+      { id: "w_s30", name: "Insurance Cut", type: "street", x: 685, y: 658 },
+      { id: "w_s31", name: "157 Conn.", type: "street", x: 865, y: 732 },
+      { id: "w_s32", name: "Moon Valley RD", type: "street", x: 1068, y: 572 },
+      { id: "w_s33", name: "Tierra Estrella", type: "street", x: 1098, y: 695 },
+      { id: "w_s34", name: "G-Road", type: "street", x: 382, y: 788 },
+      { id: "w_s35", name: "Bus Cut", type: "street", x: 948, y: 785 },
+      { id: "w_s36", name: "Windmill", type: "street", x: 895, y: 785 },
+      { id: "w_s37", name: "Redshank", type: "street", x: 1015, y: 782 },
+      { id: "w_s38", name: "TDS", type: "street", x: 1125, y: 735 },
+      { id: "w_s39", name: "Border RD", type: "street", x: 895, y: 825 },
+
+      // LANDMARKS, CANYONS, GATES, TOWERS & HOUSES (Cyan chips)
+      { id: "w_l1", name: "Spencer Cattle CO.", type: "landmark", x: 285, y: 58 },
+      { id: "w_l2", name: "Clover Flats", type: "landmark", x: 295, y: 125 },
+      { id: "w_l3", name: "Windville Rock", type: "landmark", x: 185, y: 188 },
+      { id: "w_l4", name: "Stop Gap Ranch", type: "landmark", x: 115, y: 222 },
+      { id: "w_l5", name: "Wild River Ranch", type: "landmark", x: 355, y: 118 },
+      { id: "w_l6", name: "Vineyards/Hoffer", type: "landmark", x: 405, y: 88 },
+      { id: "w_l7", name: "Flintstone House", type: "landmark", x: 425, y: 162 },
+      { id: "w_l8", name: "Adobe House", type: "landmark", x: 432, y: 38 },
+      { id: "w_l9", name: "Pinto's Wash", type: "landmark", x: 515, y: 55 },
+      { id: "w_l10", name: "Tanto's House", type: "landmark", x: 585, y: 72 },
+      { id: "w_l11", name: "Campo Construction", type: "landmark", x: 645, y: 32 },
+      { id: "w_l12", name: "High Trestle", type: "landmark", x: 725, y: 65 },
+      { id: "w_l13", name: "High Trestle Turnout", type: "landmark", x: 685, y: 95 },
+      { id: "w_l14", name: "Mouse's House", type: "landmark", x: 775, y: 115 },
+      { id: "w_l15", name: "Rio's Rock", type: "landmark", x: 895, y: 128 },
+      { id: "w_l16", name: "Stone Jail", type: "landmark", x: 825, y: 162 },
+      { id: "w_l17", name: "Stone Water Tank", type: "landmark", x: 825, y: 192 },
+      { id: "w_l18", name: "X-Mas Tree House", type: "landmark", x: 885, y: 225 },
+      { id: "w_l19", name: "Oak Tree Layups", type: "landmark", x: 878, y: 278 },
+      { id: "w_l20", name: "Antenna", type: "landmark", x: 812, y: 315 },
+      { id: "w_l21", name: "Antenna Loop", type: "landmark", x: 862, y: 375 },
+      { id: "w_l22", name: "Brown Water Tank", type: "landmark", x: 575, y: 235 },
+      { id: "w_l23", name: "Red Fire Hydrant", type: "landmark", x: 695, y: 238 },
+      { id: "w_l24", name: "Cedillo Scope Pad", type: "landmark", x: 605, y: 315 },
+      { id: "w_l25", name: "Cedillo Narrows", type: "landmark", x: 345, y: 295 },
+      { id: "w_l26", name: "13 Canyon", type: "landmark", x: 435, y: 495 },
+      { id: "w_l27", name: "Newspapers", type: "landmark", x: 415, y: 415 },
+      { id: "w_l28", name: "Cattle Guard", type: "landmark", x: 465, y: 425 },
+      { id: "w_l29", name: "Heart Attack Rock", type: "landmark", x: 645, y: 472 },
+      { id: "w_l30", name: "Cedillo Proper", type: "landmark", x: 585, y: 555 },
+      { id: "w_l31", name: "Octagon Barn", type: "landmark", x: 755, y: 428 },
+      { id: "w_l32", name: "Spring Well", type: "landmark", x: 752, y: 542 },
+      { id: "w_l33", name: "Vito's Highpoint", type: "landmark", x: 942, y: 565 },
+      { id: "w_l34", name: "KOA/Camping World", type: "landmark", x: 1055, y: 122 },
+      { id: "w_l35", name: "Camp Vigilance", type: "landmark", x: 1135, y: 122 },
+      { id: "w_l36", name: "Mellowest", type: "landmark", x: 1125, y: 185 },
+      { id: "w_l37", name: "Green A-Frame", type: "landmark", x: 1052, y: 228 },
+      { id: "w_l38", name: "Vacant Blue House", type: "landmark", x: 1085, y: 318 },
+      { id: "w_l39", name: "Vista De La Sierra", type: "landmark", x: 1148, y: 318 },
+      { id: "w_l40", name: "Morning Star Ranch", type: "landmark", x: 1085, y: 512 },
+      { id: "w_l41", name: "Moon Valley Ranch", type: "landmark", x: 1072, y: 605 },
+      { id: "w_l42", name: "Bowl House", type: "landmark", x: 1135, y: 605 },
+      { id: "w_l43", name: "Aloha Ranch", type: "landmark", x: 1055, y: 682 },
+      { id: "w_l44", name: "Adobe House (East)", type: "landmark", x: 1112, y: 718 },
+      { id: "w_l45", name: "Cholo House", type: "landmark", x: 1072, y: 728 },
+      { id: "w_l46", name: "6 mi Marker", type: "landmark", x: 1155, y: 722 },
+      { id: "w_l47", name: "TDS EOP", type: "landmark", x: 1018, y: 738 },
+      { id: "w_l48", name: "Mailboxes", type: "landmark", x: 1052, y: 758 },
+      { id: "w_l49", name: "Johnson's Hog Farm", type: "landmark", x: 1065, y: 798 },
+      { id: "w_l50", name: "1st Breaks", type: "landmark", x: 1135, y: 805 },
+      { id: "w_l51", name: "Lone Oak", type: "landmark", x: 912, y: 678 },
+      { id: "w_l52", name: "4 Corners", type: "landmark", x: 765, y: 625 },
+      { id: "w_l53", name: "Weathervane", type: "landmark", x: 525, y: 622 },
+      { id: "w_l54", name: "Shockey EOP", type: "landmark", x: 282, y: 455 },
+      { id: "w_l55", name: "1 Rock", type: "landmark", x: 318, y: 495 },
+      { id: "w_l56", name: "2 Rock", type: "landmark", x: 342, y: 515 },
+      { id: "w_l57", name: "3 Rock", type: "landmark", x: 325, y: 535 },
+      { id: "w_l58", name: "5 Rock", type: "landmark", x: 335, y: 562 },
+      { id: "w_l59", name: "7 Rock", type: "landmark", x: 348, y: 592 },
+      { id: "w_l60", name: "9 Rock", type: "landmark", x: 368, y: 625 },
+      { id: "w_l61", name: "10 Rock", type: "landmark", x: 378, y: 648 },
+      { id: "w_l62", name: "11 Rock", type: "landmark", x: 388, y: 675 },
+      { id: "w_l63", name: "12 Rock", type: "landmark", x: 398, y: 698 },
+      { id: "w_l64", name: "Water Trough", type: "landmark", x: 372, y: 572 },
+      { id: "w_l65", name: "Shooting Oaks", type: "landmark", x: 405, y: 628 },
+      { id: "w_l66", name: "COG Main Gate", type: "landmark", x: 112, y: 525 },
+      { id: "w_l67", name: "COG East Gate", type: "landmark", x: 168, y: 505 },
+      { id: "w_l68", name: "Las Montanas", type: "landmark", x: 138, y: 482 },
+      { id: "w_l69", name: "Church Of God", type: "landmark", x: 115, y: 575 },
+      { id: "w_l70", name: "Swimming Pool", type: "landmark", x: 162, y: 565 },
+      { id: "w_l71", name: "Blue Dumpster", type: "landmark", x: 158, y: 595 },
+      { id: "w_l72", name: "Smith Canyon", type: "landmark", x: 55, y: 725 },
+      { id: "w_l73", name: "58 Canyon", type: "landmark", x: 138, y: 715 },
+      { id: "w_l74", name: "41 Canyon", type: "landmark", x: 205, y: 705 },
+      { id: "w_l75", name: "70 Canyon", type: "landmark", x: 268, y: 685 },
+      { id: "w_l76", name: "Little Doughnut", type: "landmark", x: 315, y: 745 },
+      { id: "w_l77", name: "Doughnut", type: "landmark", x: 325, y: 775 },
+      { id: "w_l78", name: "Beehives", type: "landmark", x: 335, y: 838 },
+      { id: "w_l79", name: "Rosas Memorial", type: "landmark", x: 422, y: 832 },
+      { id: "w_l80", name: "3H Gate", type: "landmark", x: 445, y: 805 },
+      { id: "w_l81", name: "Echo Whiskey", type: "landmark", x: 505, y: 792 },
+      { id: "w_l82", name: "First Oaks", type: "landmark", x: 495, y: 828 },
+      { id: "w_l83", name: "Driving Range", type: "landmark", x: 538, y: 825 },
+      { id: "w_l84", name: "Lawnmower House", type: "landmark", x: 575, y: 805 },
+      { id: "w_l85", name: "Caring Ministries", type: "landmark", x: 618, y: 815 },
+      { id: "w_l86", name: "Mudbogs", type: "landmark", x: 645, y: 835 },
+      { id: "w_l87", name: "Happy Cat", type: "landmark", x: 695, y: 838 },
+      { id: "w_l88", name: "Bar Oak Ranch", type: "landmark", x: 675, y: 788 },
+      { id: "w_l89", name: "Sheriff's/Green House", type: "landmark", x: 742, y: 735 },
+      { id: "w_l90", name: "A-Frame House", type: "landmark", x: 758, y: 788 },
+      { id: "w_l91", name: "Circle T", type: "landmark", x: 748, y: 822 },
+      { id: "w_l92", name: "Mesa Tree", type: "landmark", x: 828, y: 788 },
+      { id: "w_l93", name: "Goatman's Tubes", type: "landmark", x: 838, y: 828 },
+      { id: "w_l94", name: "Tucker's", type: "landmark", x: 872, y: 795 },
+      { id: "w_l95", name: "Rabbit Ranch", type: "landmark", x: 932, y: 778 },
+      { id: "w_l96", name: "Cerillos's", type: "landmark", x: 968, y: 778 },
+      { id: "w_l97", name: "Makin' Bacon", type: "landmark", x: 985, y: 802 },
+      { id: "w_l98", name: "147T", type: "landmark", x: 225, y: 818 },
+      { id: "w_l99", name: "148T", type: "landmark", x: 268, y: 812 },
+      { id: "w_l100", name: "149T", type: "landmark", x: 325, y: 808 },
+      { id: "w_l101", name: "150T", type: "landmark", x: 392, y: 802 },
+      { id: "w_l102", name: "151T", type: "landmark", x: 455, y: 785 },
+      { id: "w_l103", name: "152T", type: "landmark", x: 525, y: 778 },
+      { id: "w_l104", name: "153T", type: "landmark", x: 585, y: 772 },
+      { id: "w_l105", name: "154T", type: "landmark", x: 645, y: 768 },
+      { id: "w_l106", name: "155T", type: "landmark", x: 715, y: 762 },
+      { id: "w_l107", name: "156T", type: "landmark", x: 775, y: 758 },
+      { id: "w_l108", name: "157T", type: "landmark", x: 855, y: 752 },
+      { id: "w_l109", name: "158T", type: "landmark", x: 915, y: 748 },
+      { id: "w_l110", name: "159T", type: "landmark", x: 968, y: 745 },
+      { id: "w_l111", name: "160T", type: "landmark", x: 1035, y: 742 },
+      { id: "w_l112", name: "161T", type: "landmark", x: 1098, y: 762 },
+      { id: "w_l113", name: "163T", type: "landmark", x: 1152, y: 762 }
+    ]
+  },
+  east: {
+    name: "Zone 30 East (Complete)",
+    roads: [
+      // Highway 94 (Gold)
+      { d: "M 35,235 C 145,255 245,225 320,175 C 395,125 465,62 565,52 C 685,42 820,40 965,28", kind: "hwy" },
+      // Border Line (Dashed Red)
+      { d: "M 30,858 L 1170,818", kind: "border" },
+      // Border RD
+      { d: "M 45,846 L 1155,806", kind: "road" },
+      // Church RD
+      { d: "M 135,105 L 185,230 L 205,270", kind: "road" },
+      // Oso Negro & Kumeyaay
+      { d: "M 315,95 L 330,175 L 315,230", kind: "road" },
+      { d: "M 275,205 L 315,175", kind: "road" },
+      // 3030 RD
+      { d: "M 270,285 L 345,235 L 395,165", kind: "road" },
+      // West Indian/BIA 15 & 16 RD
+      { d: "M 35,445 L 75,555 L 105,635 L 115,695", kind: "road" },
+      { d: "M 48,470 L 82,565", kind: "road" },
+      // Mesa Tree Ext., Mesa Tree Conn., Mesa Tree Access
+      { d: "M 105,530 L 125,655 L 155,735", kind: "road" },
+      { d: "M 155,735 L 185,795", kind: "road" },
+      { d: "M 162,795 L 162,842", kind: "road" },
+      // 157 Conn.
+      { d: "M 225,735 L 225,785", kind: "road" },
+      // East Indian/BIA 10
+      { d: "M 195,275 L 265,355 L 335,465 L 405,555 L 435,635 L 435,765", kind: "road" },
+      // Antenna Loop
+      { d: "M 205,435 C 245,420 285,455 275,498 C 265,535 215,538 192,505 C 175,480 180,448 205,435 Z", kind: "road" },
+      // Center Cut
+      { d: "M 195,585 L 335,530 L 405,555", kind: "road" },
+      // Hazelton's W. Fenceline & Coyote Pass
+      { d: "M 425,25 L 425,165", kind: "road" },
+      { d: "M 425,165 L 425,485", kind: "road" },
+      // Hubbard Trail
+      { d: "M 465,205 L 555,145 L 675,145 L 715,155", kind: "road" },
+      // Rancho Manzanita
+      { d: "M 775,52 L 775,155", kind: "road" },
+      // Shasta Way
+      { d: "M 425,275 L 1065,275", kind: "road" },
+      // Shasta Trail
+      { d: "M 785,185 L 785,275", kind: "road" },
+      // Howling Mountain
+      { d: "M 515,275 L 515,445", kind: "road" },
+      // Paloma Way
+      { d: "M 675,275 L 675,355", kind: "road" },
+      // 23RD
+      { d: "M 735,275 L 735,555", kind: "road" },
+      // Solwood
+      { d: "M 735,335 L 985,335", kind: "road" },
+      // Worthington
+      { d: "M 985,355 L 1135,355", kind: "road" },
+      // Pinion Pine
+      { d: "M 985,405 L 1135,405", kind: "road" },
+      // Zarina Lake/Denny Way
+      { d: "M 985,448 L 1135,448", kind: "road" },
+      // JJ Cut
+      { d: "M 865,448 L 985,448", kind: "road" },
+      // Vista Del Cielo & Vista Del Cielo Conn.
+      { d: "M 425,485 L 735,485", kind: "road" },
+      { d: "M 735,485 L 785,515 L 865,515", kind: "road" },
+      // Boat RD
+      { d: "M 535,525 L 605,505", kind: "road" },
+      // Morning Star Ranch RD
+      { d: "M 435,555 L 735,555", kind: "road" },
+      // Tierra Real & Tierra Real Conn.
+      { d: "M 735,555 L 1125,555", kind: "road" },
+      { d: "M 735,555 L 735,665", kind: "road" },
+      // Baron's
+      { d: "M 1015,555 L 1125,555", kind: "road" },
+      // Moon Valley RD
+      { d: "M 435,665 C 535,635 645,665 735,665", kind: "road" },
+      // Tierra De Luna
+      { d: "M 735,665 L 735,765", kind: "road" },
+      // Tierra Estrella
+      { d: "M 435,735 L 735,735", kind: "road" },
+      // TDS Pole Line & Fox Acres Pole Line
+      { d: "M 885,35 L 1035,65", kind: "road" },
+      { d: "M 1035,35 L 1145,55", kind: "road" },
+      // TDS (North to South East)
+      { d: "M 985,65 L 985,735", kind: "road" },
+      // Ridge RD
+      { d: "M 1135,145 L 1135,555", kind: "road" },
+      // W. Tracks Access & Alta Vega
+      { d: "M 985,625 L 1145,655", kind: "road" },
+      { d: "M 985,675 L 1125,675", kind: "road" },
+      // Maupin's Driveway
+      { d: "M 985,735 L 1155,735", kind: "road" },
+      // Brown's Pole Line
+      { d: "M 1055,735 L 1055,805", kind: "road" },
+      // G-Road
+      { d: "M 735,765 L 1055,765", kind: "road" },
+      // Quail Run
+      { d: "M 735,765 L 735,822", kind: "road" },
+      // Redshank
+      { d: "M 435,765 L 435,832", kind: "road" },
+      // Insurance Cut
+      { d: "M 185,735 C 285,755 375,755 435,735", kind: "road" },
+      // Bus Cut
+      { d: "M 265,808 L 365,808", kind: "road" },
+      // Windmill connector
+      { d: "M 245,785 L 245,828", kind: "road" }
+    ],
+    items: [
+      // STREETS (52)
+      { id: "e_s1", name: "HWY 94", type: "street", x: 495, y: 88 },
+      { id: "e_s2", name: "Church RD", type: "street", x: 162, y: 175 },
+      { id: "e_s3", name: "Oso Negro", type: "street", x: 325, y: 125 },
+      { id: "e_s4", name: "Kumeyaay", type: "street", x: 295, y: 192 },
+      { id: "e_s5", name: "3030 RD", type: "street", x: 345, y: 242 },
+      { id: "e_s6", name: "Shasta Way", type: "street", x: 655, y: 275 },
+      { id: "e_s7", name: "Hazelton's W. Fenceline", type: "street", x: 425, y: 78 },
+      { id: "e_s8", name: "Hubbard Trail", type: "street", x: 615, y: 145 },
+      { id: "e_s9", name: "Rancho Manzanita", type: "street", x: 775, y: 98 },
+      { id: "e_s10", name: "TDS Pole Line", type: "street", x: 965, y: 48 },
+      { id: "e_s11", name: "Fox Acres Pole Line", type: "street", x: 1095, y: 48 },
+      { id: "e_s12", name: "TDS", type: "street", x: 985, y: 382 },
+      { id: "e_s13", name: "Shasta Trail", type: "street", x: 785, y: 228 },
+      { id: "e_s14", name: "Coyote Pass", type: "street", x: 425, y: 375 },
+      { id: "e_s15", name: "Howling Mountain", type: "street", x: 515, y: 358 },
+      { id: "e_s16", name: "Paloma Way", type: "street", x: 675, y: 318 },
+      { id: "e_s17", name: "23RD", type: "street", x: 735, y: 418 },
+      { id: "e_s18", name: "Solwood", type: "street", x: 865, y: 335 },
+      { id: "e_s19", name: "Worthington", type: "street", x: 1065, y: 355 },
+      { id: "e_s20", name: "Pinion Pine", type: "street", x: 1065, y: 405 },
+      { id: "e_s21", name: "Ridge RD", type: "street", x: 1135, y: 305 },
+      { id: "e_s22", name: "Vista Del Cielo", type: "street", x: 575, y: 485 },
+      { id: "e_s23", name: "Vista Del Cielo Conn.", type: "street", x: 785, y: 515 },
+      { id: "e_s24", name: "JJ Cut", type: "street", x: 925, y: 448 },
+      { id: "e_s25", name: "Zarina Lake/Denny Way", type: "street", x: 1065, y: 448 },
+      { id: "e_s26", name: "Boat RD", type: "street", x: 568, y: 515 },
+      { id: "e_s27", name: "Morning Star Ranch RD", type: "street", x: 585, y: 555 },
+      { id: "e_s28", name: "Tierra Real", type: "street", x: 875, y: 555 },
+      { id: "e_s29", name: "Tierra Real Conn.", type: "street", x: 735, y: 612 },
+      { id: "e_s30", name: "Baron's", type: "street", x: 1075, y: 555 },
+      { id: "e_s31", name: "W. Tracks Access", type: "street", x: 1065, y: 642 },
+      { id: "e_s32", name: "Alta Vega", type: "street", x: 1065, y: 675 },
+      { id: "e_s33", name: "Moon Valley RD", type: "street", x: 585, y: 652 },
+      { id: "e_s34", name: "Tierra De Luna", type: "street", x: 735, y: 715 },
+      { id: "e_s35", name: "Tierra Estrella", type: "street", x: 585, y: 735 },
+      { id: "e_s36", name: "Maupin's Driveway", type: "street", x: 1075, y: 735 },
+      { id: "e_s37", name: "Brown's Pole Line", type: "street", x: 1055, y: 775 },
+      { id: "e_s38", name: "G-Road", type: "street", x: 895, y: 765 },
+      { id: "e_s39", name: "Quail Run", type: "street", x: 735, y: 795 },
+      { id: "e_s40", name: "Border RD", type: "street", x: 585, y: 828 },
+      { id: "e_s41", name: "Insurance Cut", type: "street", x: 315, y: 748 },
+      { id: "e_s42", name: "157 Conn.", type: "street", x: 225, y: 762 },
+      { id: "e_s43", name: "Mesa Tree Conn.", type: "street", x: 175, y: 768 },
+      { id: "e_s44", name: "Mesa Tree Access", type: "street", x: 162, y: 822 },
+      { id: "e_s45", name: "Mesa Tree Ext.", type: "street", x: 122, y: 605 },
+      { id: "e_s46", name: "16 RD", type: "street", x: 65, y: 525 },
+      { id: "e_s47", name: "West Indian/BIA 15", type: "street", x: 58, y: 495 },
+      { id: "e_s48", name: "East Indian/BIA 10", type: "street", x: 315, y: 432 },
+      { id: "e_s49", name: "Center Cut", type: "street", x: 305, y: 542 },
+      { id: "e_s50", name: "Bus Cut", type: "street", x: 315, y: 808 },
+      { id: "e_s51", name: "Redshank", type: "street", x: 435, y: 802 },
+      { id: "e_s52", name: "Windmill", type: "street", x: 245, y: 805 },
+
+      // LANDMARKS, GATES, TOWERS & HOUSES (94)
+      { id: "e_l1", name: "Medical Clinic", type: "landmark", x: 155, y: 122 },
+      { id: "e_l2", name: "Oso Negro Water Tank", type: "landmark", x: 268, y: 145 },
+      { id: "e_l3", name: "High Trestle", type: "landmark", x: 58, y: 215 },
+      { id: "e_l4", name: "Mouse's House", type: "landmark", x: 92, y: 252 },
+      { id: "e_l5", name: "Stone Jail", type: "landmark", x: 168, y: 295 },
+      { id: "e_l6", name: "Stone Water Tank", type: "landmark", x: 158, y: 328 },
+      { id: "e_l7", name: "Rio's Rock", type: "landmark", x: 242, y: 278 },
+      { id: "e_l8", name: "X-Mas Tree House", type: "landmark", x: 262, y: 345 },
+      { id: "e_l9", name: "Oak Tree Layups", type: "landmark", x: 242, y: 392 },
+      { id: "e_l10", name: "Antenna", type: "landmark", x: 162, y: 418 },
+      { id: "e_l11", name: "Antenna Loop", type: "landmark", x: 228, y: 482 },
+      { id: "e_l12", name: "Octagon Barn", type: "landmark", x: 78, y: 515 },
+      { id: "e_l13", name: "Spring Well", type: "landmark", x: 78, y: 605 },
+      { id: "e_l14", name: "4 Corners", type: "landmark", x: 105, y: 695 },
+      { id: "e_l15", name: "Vito's Highpoint", type: "landmark", x: 315, y: 635 },
+      { id: "e_l16", name: "Lone Oak", type: "landmark", x: 265, y: 718 },
+      { id: "e_l17", name: "Zebra Gate", type: "landmark", x: 515, y: 55 },
+      { id: "e_l18", name: "Hazelton's", type: "landmark", x: 642, y: 38 },
+      { id: "e_l19", name: "Socrates Gate", type: "landmark", x: 552, y: 82 },
+      { id: "e_l20", name: "Lone Pine Prop", type: "landmark", x: 638, y: 102 },
+      { id: "e_l21", name: "Black Asphalt Driveway", type: "landmark", x: 728, y: 92 },
+      { id: "e_l22", name: "Rubio's Driveway", type: "landmark", x: 842, y: 30 },
+      { id: "e_l23", name: "Campo 12", type: "landmark", x: 965, y: 32 },
+      { id: "e_l24", name: "Ennis Acres", type: "landmark", x: 865, y: 108 },
+      { id: "e_l25", name: "1 mi Marker", type: "landmark", x: 985, y: 122 },
+      { id: "e_l26", name: "Blue Celica", type: "landmark", x: 1075, y: 132 },
+      { id: "e_l27", name: "Green Power Box", type: "landmark", x: 995, y: 178 },
+      { id: "e_l28", name: "Texas Mansion", type: "landmark", x: 985, y: 212 },
+      { id: "e_l29", name: "1179 W", type: "landmark", x: 1085, y: 222 },
+      { id: "e_l30", name: "White Star", type: "landmark", x: 1015, y: 252 },
+      { id: "e_l31", name: "KOA/Camping World", type: "landmark", x: 495, y: 242 },
+      { id: "e_l32", name: "Camp Vigilance", type: "landmark", x: 605, y: 242 },
+      { id: "e_l33", name: "Cecillio's", type: "landmark", x: 745, y: 248 },
+      { id: "e_l34", name: "Mellowest", type: "landmark", x: 595, y: 305 },
+      { id: "e_l35", name: "Green A-Frame", type: "landmark", x: 472, y: 348 },
+      { id: "e_l36", name: "Vacant Blue House", type: "landmark", x: 558, y: 428 },
+      { id: "e_l37", name: "Vista De La Sierra", type: "landmark", x: 635, y: 428 },
+      { id: "e_l38", name: "Bear House", type: "landmark", x: 785, y: 378 },
+      { id: "e_l39", name: "Breakfast Tree", type: "landmark", x: 942, y: 305 },
+      { id: "e_l40", name: "Z Gate", type: "landmark", x: 1025, y: 472 },
+      { id: "e_l41", name: "Red Barn", type: "landmark", x: 902, y: 505 },
+      { id: "e_l42", name: "Clydesdale Ranch", type: "landmark", x: 945, y: 495 },
+      { id: "e_l43", name: "Hi-Pass Camp", type: "landmark", x: 945, y: 535 },
+      { id: "e_l44", name: "Blue Painted Rocks", type: "landmark", x: 975, y: 565 },
+      { id: "e_l45", name: "Antique Shop/TDS Community", type: "landmark", x: 912, y: 602 },
+      { id: "e_l46", name: "Rancho Hosanna", type: "landmark", x: 1065, y: 602 },
+      { id: "e_l47", name: "Morning Star Ranch", type: "landmark", x: 525, y: 595 },
+      { id: "e_l48", name: "Moon Valley Ranch", type: "landmark", x: 535, y: 678 },
+      { id: "e_l49", name: "Bowl House", type: "landmark", x: 612, y: 682 },
+      { id: "e_l50", name: "Melinda Del Oro", type: "landmark", x: 655, y: 718 },
+      { id: "e_l51", name: "Blue 4Sale Sign", type: "landmark", x: 785, y: 678 },
+      { id: "e_l52", name: "Savage House", type: "landmark", x: 865, y: 678 },
+      { id: "e_l53", name: "Kitchen's", type: "landmark", x: 815, y: 702 },
+      { id: "e_l54", name: "SDAA", type: "landmark", x: 775, y: 708 },
+      { id: "e_l55", name: "5 mi Marker", type: "landmark", x: 835, y: 725 },
+      { id: "e_l56", name: "Meyer's Driveway", type: "landmark", x: 885, y: 725 },
+      { id: "e_l57", name: "Chef's Hat", type: "landmark", x: 935, y: 725 },
+      { id: "e_l58", name: "Maupin's T", type: "landmark", x: 985, y: 735 },
+      { id: "e_l59", name: "Aloha Ranch", type: "landmark", x: 495, y: 752 },
+      { id: "e_l60", name: "Cholo House", type: "landmark", x: 545, y: 765 },
+      { id: "e_l61", name: "Adobe House", type: "landmark", x: 595, y: 760 },
+      { id: "e_l62", name: "6 mi Marker", type: "landmark", x: 645, y: 762 },
+      { id: "e_l63", name: "666 House", type: "landmark", x: 702, y: 752 },
+      { id: "e_l64", name: "Brown's Corner", type: "landmark", x: 758, y: 765 },
+      { id: "e_l65", name: "Brown's Main Prop", type: "landmark", x: 842, y: 768 },
+      { id: "e_l66", name: "Brown's Compound", type: "landmark", x: 925, y: 752 },
+      { id: "e_l67", name: "Black Tire House", type: "landmark", x: 695, y: 785 },
+      { id: "e_l68", name: "Mailboxes", type: "landmark", x: 465, y: 782 },
+      { id: "e_l69", name: "TDS EOP", type: "landmark", x: 412, y: 768 },
+      { id: "e_l70", name: "Sheriff's/Green House", type: "landmark", x: 92, y: 762 },
+      { id: "e_l71", name: "A-Frame House", type: "landmark", x: 92, y: 805 },
+      { id: "e_l72", name: "Circle T", type: "landmark", x: 92, y: 838 },
+      { id: "e_l73", name: "Mesa Tree", type: "landmark", x: 185, y: 808 },
+      { id: "e_l74", name: "Goatman's Tubes", type: "landmark", x: 198, y: 835 },
+      { id: "e_l75", name: "Tucker's", type: "landmark", x: 225, y: 815 },
+      { id: "e_l76", name: "Rabbit Ranch", type: "landmark", x: 295, y: 802 },
+      { id: "e_l77", name: "Cerillos's", type: "landmark", x: 355, y: 798 },
+      { id: "e_l78", name: "Makin' Bacon", type: "landmark", x: 375, y: 822 },
+      { id: "e_l79", name: "Johnson's Hog Farm", type: "landmark", x: 475, y: 818 },
+      { id: "e_l80", name: "1st Breaks", type: "landmark", x: 565, y: 828 },
+      { id: "e_l81", name: "2nd Breaks", type: "landmark", x: 645, y: 822 },
+      { id: "e_l82", name: "Brown's Pines", type: "landmark", x: 995, y: 802 },
+      { id: "e_l83", name: "Engineer's Notch", type: "landmark", x: 895, y: 822 },
+      { id: "e_l84", name: "Echo Whiskey", type: "landmark", x: 278, y: 782 },
+      { id: "e_l85", name: "156T", type: "landmark", x: 118, y: 782 },
+      { id: "e_l86", name: "157T", type: "landmark", x: 215, y: 778 },
+      { id: "e_l87", name: "158T", type: "landmark", x: 295, y: 772 },
+      { id: "e_l88", name: "159T", type: "landmark", x: 375, y: 768 },
+      { id: "e_l89", name: "160T", type: "landmark", x: 465, y: 768 },
+      { id: "e_l90", name: "161T", type: "landmark", x: 555, y: 792 },
+      { id: "e_l91", name: "163T", type: "landmark", x: 635, y: 795 },
+      { id: "e_l92", name: "164T", type: "landmark", x: 705, y: 795 },
+      { id: "e_l93", name: "165T", type: "landmark", x: 825, y: 792 },
+      { id: "e_l94", name: "166T", type: "landmark", x: 905, y: 788 },
+      { id: "e_l95", name: "167T", type: "landmark", x: 985, y: 785 },
+      { id: "e_l96", name: "168T", type: "landmark", x: 1085, y: 778 }
+    ]
+  }
+};
+
+let currentLevelKey = "west";
+let filterMode = "all";
+let selectedId = null;
+let placed = new Set();
+let missed = new Set();
+let hintedId = null;
+let showMissedLabels = false;
+let soundOn = true;
+let draggedId = null;
+let score = 0;
+let streak = 0;
+let totalAttempts = 0;
+let correctAttempts = 0;
+
+let scale = 1, panX = 0, panY = 0;
+let isDragging = false, startX = 0, startY = 0;
+let audioCtx = null;
+
+const mapSvg = document.getElementById("mapSvg");
+const viewport = document.getElementById("viewport");
+const roadsLayer = document.getElementById("roadsLayer");
+const pinsLayer = document.getElementById("pinsLayer");
+const chipList = document.getElementById("chipList");
+
+function playSfx(kind) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (kind === "good") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(783.99, now + 0.08);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.24);
+    } else if (kind === "bad") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(135, now + 0.14);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (kind === "win") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, now + i * 0.09);
+        g.gain.setValueAtTime(0.09, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.38);
+      });
+    }
+  } catch (_) {}
 }
-function place(target,index){if(checked||!Number.isInteger(index)||!rounds[roundIndex].items[index])return;placements[target]=index;selected=null;document.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected"));renderTargets();update()}
-function renderTargets(){
- document.querySelectorAll(".target").forEach(t=>{const i=Number(t.dataset.target),v=placements[i];t.classList.remove("correct","incorrect");t.innerHTML=v===undefined?'<span class="placeholder">Drop name here…</span><span>＋</span>':`<strong>${rounds[roundIndex].items[v][0]}</strong><span>↻</span>`;if(checked)t.classList.add(v===i?"correct":"incorrect")});
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  showToast(soundOn ? "Sound on" : "Sound muted");
 }
-function update(){
- $("count").textContent=`${Object.keys(placements).length} / 6 placed`;
- $("bank").querySelectorAll(".chip").forEach(c=>{const used=Object.values(placements).includes(Number(c.dataset.index));c.classList.toggle("used",used);c.disabled=used||checked});
+
+function toggleShowMissed() {
+  showMissedLabels = !showMissedLabels;
+  const btn = document.getElementById("missedBtn");
+  btn.classList.toggle("active", showMissedLabels);
+  btn.textContent = showMissedLabels ? "Hide Missed" : "Show Missed";
+  renderMap();
 }
-$("check").addEventListener("click",()=>{
- if(checked||completed)return;
- if(Object.keys(placements).length<6){$("message").textContent="Fill all six blanks before checking your answers.";return}
- checked=true;const hits=rounds[roundIndex].items.filter((_,i)=>placements[i]===i).length;
- score+=hits*10;$("score").textContent=score;renderTargets();update();
- $("message").textContent=hits===6?"🎉 Perfect round! All six answers are correct!":`You got ${hits} out of 6 correct. Green blanks are correct; red blanks need another look.`;
- if(hits===6){completed=true;$("finish").classList.add("show");$("result").textContent=`You earned ${hits*10} points this round. Total score: ${score}.`;$("next").textContent=roundIndex===rounds.length-1?"Play again ↻":"Next round →"}
- else{
-  $("check").textContent="Check answers";$("check").disabled=true;
-  const retry=document.createElement("button");retry.className="secondary";retry.id="retry";retry.textContent="Correct my mistakes";$("check").parentNode.append(retry);
-  retry.addEventListener("click",()=>{checked=false;for(let i=0;i<6;i++)if(placements[i]!==i)delete placements[i];retry.remove();$("check").disabled=false;renderTargets();update();$("message").textContent="Try the red blanks again!"});
- }
+
+function showToast(msg, type = "") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show " + type;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 1500);
+}
+
+function loadLevel(key) {
+  currentLevelKey = key;
+  document.getElementById("lvlWest").classList.toggle("active", key === "west");
+  document.getElementById("lvlEast").classList.toggle("active", key === "east");
+  const inner = document.getElementById("mapInner");
+  if (inner) {
+    inner.setAttribute("transform", "translate(15, 10) scale(0.98)");
+  }
+  placed.clear(); missed.clear(); selectedId = null; hintedId = null;
+  showMissedLabels = false;
+  document.getElementById("missedBtn").classList.remove("active");
+  document.getElementById("missedBtn").textContent = "Show Missed";
+  score = 0; streak = 0; totalAttempts = 0; correctAttempts = 0;
+  document.getElementById("floatingPill").classList.remove("show");
+  closeModal();
+  fitMap();
+  renderMap();
+  renderChips();
+  updateStats();
+}
+
+function resetLevel() { loadLevel(currentLevelKey); showToast("Level reset"); }
+
+function setFilter(mode) {
+  filterMode = mode;
+  document.getElementById("fltAll").classList.toggle("active", mode === "all");
+  document.getElementById("fltStreet").classList.toggle("active", mode === "street");
+  document.getElementById("fltLandmark").classList.toggle("active", mode === "landmark");
+  renderChips();
+  renderMap();
+}
+
+function updateStats() {
+  const total = LEVELS[currentLevelKey].items.length;
+  document.getElementById("leftCount").textContent = total - placed.size;
+  document.getElementById("scoreVal").textContent = score;
+  document.getElementById("streakVal").textContent = streak;
+  document.getElementById("missedCount").textContent = missed.size;
+}
+
+function renderMap() {
+  const level = LEVELS[currentLevelKey];
+  roadsLayer.innerHTML = "";
+
+  // Draw outer casing first for maximum contrast, then crisp inner road line
+  level.roads.forEach(r => {
+    const casing = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    casing.setAttribute("d", r.d);
+    casing.setAttribute("fill", "none");
+    casing.setAttribute("stroke", "#020617");
+    casing.setAttribute("stroke-width", r.kind === "hwy" ? "11" : (r.kind === "border" ? "10" : "8"));
+    casing.setAttribute("stroke-linecap", "round");
+    casing.setAttribute("stroke-linejoin", "round");
+    roadsLayer.appendChild(casing);
+
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", r.d);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", r.kind === "hwy" ? "#fbbf24" : (r.kind === "border" ? "#ef4444" : "#e2e8f0"));
+    p.setAttribute("stroke-width", r.kind === "hwy" ? "6.5" : (r.kind === "border" ? "5.5" : "4.2"));
+    p.setAttribute("stroke-linecap", "round");
+    p.setAttribute("stroke-linejoin", "round");
+    if (r.kind === "border") p.setAttribute("stroke-dasharray", "12 7");
+    roadsLayer.appendChild(p);
+  });
+
+  pinsLayer.innerHTML = "";
+  level.items.forEach(item => {
+    const isPlaced = placed.has(item.id);
+    const isMissed = missed.has(item.id);
+    const isHinted = hintedId === item.id;
+    if (filterMode !== "all" && item.type !== filterMode && !isPlaced) return;
+
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const cls = ["pin", "hit-area", item.type];
+    if (isPlaced) cls.push("correct");
+    else if (showMissedLabels && isMissed) cls.push("missed");
+    if (isHinted) cls.push("hinted");
+    g.setAttribute("class", cls.join(" "));
+    g.setAttribute("transform", `translate(${item.x}, ${item.y})`);
+
+    if (isHinted) {
+      const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      pulse.setAttribute("class", "pulse");
+      pulse.setAttribute("r", "12");
+      pulse.setAttribute("fill", "none");
+      pulse.setAttribute("stroke", "#fef08a");
+      g.appendChild(pulse);
+    }
+
+    const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    hit.setAttribute("r", "22");
+    hit.setAttribute("fill", "transparent");
+    g.appendChild(hit);
+
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("class", "outer");
+    c.setAttribute("r", isPlaced ? "7" : "9");
+    g.appendChild(c);
+
+    if (isPlaced) {
+      const check = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      check.setAttribute("d", "M -3 0 L -1 2.5 L 3.5 -2.5");
+      check.setAttribute("fill", "none");
+      check.setAttribute("stroke", "#052e16");
+      check.setAttribute("stroke-width", "1.8");
+      check.setAttribute("stroke-linecap", "round");
+      g.appendChild(check);
+    }
+
+    if (isPlaced || (showMissedLabels && isMissed)) {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("class", "lbl");
+      t.setAttribute("x", "11");
+      t.setAttribute("y", "4");
+      t.textContent = item.name;
+      g.appendChild(t);
+    }
+
+    g.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handlePinClick(item, g);
+    });
+    g.addEventListener("dragover", (e) => {
+      if (isPlaced) return;
+      e.preventDefault();
+      g.classList.add("drag-over");
+    });
+    g.addEventListener("dragleave", () => g.classList.remove("drag-over"));
+    g.addEventListener("drop", (e) => {
+      e.preventDefault();
+      g.classList.remove("drag-over");
+      const id = e.dataTransfer.getData("text/plain") || draggedId;
+      if (id) {
+        selectedId = id;
+        handlePinClick(item, g);
+      }
+    });
+    pinsLayer.appendChild(g);
+  });
+}
+
+function renderChips() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const level = LEVELS[currentLevelKey];
+  chipList.innerHTML = "";
+  const remaining = level.items.filter(it => {
+    if (placed.has(it.id)) return false;
+    if (filterMode !== "all" && it.type !== filterMode) return false;
+    if (q && !it.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (remaining.length === 0 && placed.size === level.items.length) {
+    chipList.innerHTML = `<div style="padding:12px;color:#86efac;font-weight:700;">All done! Score: ${score}</div>`;
+    return;
+  }
+
+  remaining.forEach(item => {
+    const el = document.createElement("div");
+    el.className = `chip ${item.type} ${selectedId === item.id ? "selected" : ""}`;
+    el.textContent = item.name;
+    el.setAttribute("draggable", "true");
+    el.addEventListener("dragstart", (e) => {
+      draggedId = item.id;
+      selectChip(item);
+      e.dataTransfer.setData("text/plain", item.id);
+    });
+    el.addEventListener("dragend", () => { draggedId = null; });
+    el.addEventListener("click", () => selectChip(item));
+    chipList.appendChild(el);
+  });
+}
+
+function selectChip(item) {
+  selectedId = item.id;
+  document.getElementById("floatingPillText").textContent = item.name;
+  document.getElementById("floatingPill").classList.add("show");
+  renderChips();
+}
+
+function clearSelection() {
+  selectedId = null;
+  document.getElementById("floatingPill").classList.remove("show");
+  renderChips();
+}
+
+function handlePinClick(item, groupEl) {
+  if (placed.has(item.id)) return;
+  if (!selectedId) {
+    showToast("Pick a label from the tray first");
+    return;
+  }
+  totalAttempts += 1;
+  if (selectedId === item.id) {
+    correctAttempts += 1;
+    placed.add(item.id);
+    if (hintedId === item.id) hintedId = null;
+    streak += 1;
+    score += 10 + Math.min(streak * 2, 10);
+    playSfx("good");
+    showToast(`✓ ${item.name}`, "good");
+    clearSelection();
+    renderMap();
+    updateStats();
+
+    if (placed.size === LEVELS[currentLevelKey].items.length) {
+      setTimeout(openCompleteModal, 350);
+    }
+  } else {
+    missed.add(selectedId);
+    streak = 0;
+    score = Math.max(0, score - 5);
+    playSfx("bad");
+    showToast("✗ Try again", "bad");
+    if (groupEl) {
+      groupEl.classList.add("wrong", "shake");
+      setTimeout(() => groupEl.classList.remove("wrong", "shake"), 320);
+    }
+    updateStats();
+  }
+}
+
+function openCompleteModal() {
+  playSfx("win");
+  const acc = totalAttempts ? Math.round((correctAttempts / totalAttempts) * 100) : 100;
+  document.getElementById("modalTitle").textContent = `${LEVELS[currentLevelKey].name} Cleared!`;
+  document.getElementById("mScore").textContent = score;
+  document.getElementById("mAcc").textContent = `${acc}%`;
+  document.getElementById("mMissed").textContent = missed.size;
+  document.getElementById("mNextBtn").textContent = currentLevelKey === "west" ? "Next: Zone 30 East →" : "Play Zone 30 West →";
+  document.getElementById("completeModal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("completeModal").classList.remove("show");
+}
+
+function goNextLevel() {
+  loadLevel(currentLevelKey === "west" ? "east" : "west");
+}
+
+function giveHint() {
+  const level = LEVELS[currentLevelKey];
+  let target = level.items.find(i => i.id === selectedId && !placed.has(i.id));
+  if (!target) {
+    target = level.items.find(i => !placed.has(i.id) && (filterMode === "all" || i.type === filterMode));
+    if (!target) return;
+    selectChip(target);
+  }
+  hintedId = target.id;
+  renderMap();
+  showToast(`Hint: pulsing pin for "${target.name}"`);
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById("drawer");
+  const isHidden = drawer.classList.toggle("hidden");
+  document.getElementById("drawerFab").textContent = isHidden ? "Show Labels" : "Hide Labels";
+}
+
+function applyTransform() {
+  viewport.setAttribute("transform", `translate(${panX}, ${panY}) scale(${scale})`);
+}
+function zoomMap(factor) {
+  scale = Math.max(0.7, Math.min(4.5, scale * factor));
+  applyTransform();
+}
+function fitMap() {
+  scale = 1; panX = 0; panY = 0;
+  applyTransform();
+}
+
+const mapWrap = document.getElementById("mapWrap");
+mapWrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoomMap(e.deltaY < 0 ? 1.15 : 0.87);
+}, { passive: false });
+
+mapWrap.addEventListener("pointerdown", e => {
+  if (e.target.closest("button") || e.target.closest(".pin") || e.target.closest(".floating-pill")) return;
+  isDragging = true;
+  startX = e.clientX - panX;
+  startY = e.clientY - panY;
 });
-$("reset").addEventListener("click",()=>{const retry=$("retry");if(retry)retry.remove();$("check").disabled=false;$("check").textContent="Check answers";render()});
-$("next").addEventListener("click",()=>{if(roundIndex===rounds.length-1){roundIndex=0;score=0}else roundIndex++;render()});
-render();
+window.addEventListener("pointermove", e => {
+  if (!isDragging) return;
+  panX = e.clientX - startX;
+  panY = e.clientY - startY;
+  applyTransform();
+});
+window.addEventListener("pointerup", () => { isDragging = false; });
+
+loadLevel("west");
 </script>
 </body>
 </html>
